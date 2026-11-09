@@ -1,0 +1,10 @@
+export default function Footer() {
+  return (
+    <footer className="mt-auto border-t border-border">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; Sitelen</p>
+        <p>본 진단 결과는 참고용이며 검색 노출이나 AI 인용을 보장하지 않습니다.</p>
+      </div>
+    </footer>
+  );
+}

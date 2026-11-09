@@ -46,11 +46,11 @@ export default function CheckCoverageGrid({ items }: CheckCoverageGridProps) {
           <li key={item.id}>
             <Card className="glass-panel h-full rounded-2xl">
               <CardHeader className="gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-foreground/5 text-foreground">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-primary">{item.category}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{item.category}</span>
                   <CardTitle>{item.name}</CardTitle>
                 </div>
                 <CardDescription>{item.description}</CardDescription>

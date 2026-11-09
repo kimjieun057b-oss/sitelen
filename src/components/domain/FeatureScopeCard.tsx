@@ -25,7 +25,7 @@ type FeatureScopeCardProps = {
 
 export default function FeatureScopeCard({ scope }: FeatureScopeCardProps) {
   return (
-    <Card className="glass-panel flex h-full flex-col rounded-2xl">
+    <Card className="flex h-full flex-col rounded-2xl border border-border bg-card">
       <CardHeader className="gap-3">
         <Badge variant={scope.available ? "default" : "outline"} className="w-fit">
           {scope.eyebrow}
@@ -42,7 +42,7 @@ export default function FeatureScopeCard({ scope }: FeatureScopeCardProps) {
         <ul className="flex flex-col gap-3 text-sm text-foreground">
           {scope.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <Check className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
               <span>{feature}</span>
             </li>
           ))}

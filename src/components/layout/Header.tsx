@@ -13,12 +13,12 @@ export default function Header() {
         <nav aria-label="주요 메뉴">
           <ul className="flex items-center gap-6 text-sm text-foreground">
             <li>
-              <Link href="/#checks" className="hover:text-primary">
+              <Link href="/#checks" className="hover:text-muted-foreground">
                 검사 항목
               </Link>
             </li>
             <li>
-              <Link href="/#scope" className="hover:text-primary">
+              <Link href="/#scope" className="hover:text-muted-foreground">
                 제공 범위
               </Link>
             </li>

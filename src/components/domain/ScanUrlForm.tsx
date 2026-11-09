@@ -31,7 +31,7 @@ export default function ScanUrlForm({ onSubmit, loading }: ScanUrlFormProps) {
         type="url"
         placeholder="https://example.com"
         required
-        className="h-12 flex-1 rounded-full border-border/70 bg-background/80 px-5 text-base shadow-sm backdrop-blur-sm"
+        className="h-12 flex-1 rounded-full border-border/70 bg-background/80 px-5 text-base backdrop-blur-sm"
       />
       <Button
         type="submit"

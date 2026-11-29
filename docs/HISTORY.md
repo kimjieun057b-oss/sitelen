@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-11-30 — Phase 4: AI 해석 provider adapter (Cloudflare Workers AI) 구현
+
+**현황**: 원래 PRD는 Vercel + Supabase 중심이었는데, Phase 4를 시작하면서 "전체를 Cloudflare로 옮기면 어떨까"라는 아이디어가 나왔다. 검토해보니 Playwright/Lighthouse/chrome-launcher(axe-core 버그 수정 때 Turbopack 문제로 이미 한 번 고생한 그 조합)는 Cloudflare Workers의 V8 isolate 런타임과 근본적으로 안 맞아서, 전체 이전은 Browser Rendering 기반으로 진단 파이프라인을 다시 짜야 하는 큰 작업이 된다. 대신 **Workers AI만 REST API로 가져와 Phase 4의 AI 제공자로 쓰고, 배포(Vercel)·DB(Supabase)는 그대로 둔다**로 범위를 좁혔다.
+
+**해결**: `src/lib/ai`에 `AiProvider` 인터페이스(제공자를 교체 가능하게)와 Cloudflare Workers AI 구현체를 만들고, `POST /api/scans/:jobId/explain`을 사용자가 명시적으로 눌렀을 때만 호출하도록 했다(스캔 완료 시 자동 생성 안 함 — 비용·레이턴시 둘 다 아끼는 선택). AI 해설은 `scan_jobs.ai_explanation_json`이라는 완전히 분리된 컬럼에 저장해 원본 검사 근거(`scan_results`)와 절대 섞이지 않게 했다.
+
+구현 과정에서 `createJob`/`getJob`이 이제 항상 `ai_explanation_json` 컬럼을 참조하도록 코드를 먼저 바꿔놓고, 실제 Supabase 테이블에는 그 컬럼이 아직 없어서 `POST /api/scans`가 전부 500으로 깨지는 순간이 있었다. Phase 3 때처럼 "마이그레이션 SQL은 코드 리뷰로, 실제 DB 반영은 사용자가 SQL Editor에서" 순서를 그대로 밟아 해결.
+
+**회고**:
+- "플랫폼을 통째로 옮길까"라는 질문이 나왔을 때, 바로 찬반을 매기지 않고 각 구성요소(배포/DB/AI)를 분리해서 "어디가 실제로 안 맞는지"를 먼저 짚은 게 좋은 판단이었다 — 결과적으로 전체 이전의 리스크(진단 파이프라인 재작성)와 부분 도입의 이득(무료 AI, 변경 범위 최소화)을 분리해서 비교할 수 있었다.
+- DDL(컬럼 추가)은 `supabase-js`의 REST API로 실행할 수 없다 — Phase 3/4 모두 "코드와 마이그레이션 파일은 미리 준비, 실제 반영은 사용자가 SQL Editor에서"라는 같은 패턴을 썼다. 이 프로젝트에서 반복되는 제약이니 기본값으로 가정하고 작업 순서를 짜는 게 낫다.
+- Cloudflare Workers AI 같은 작고 빠른 instruct 모델에게 무리하게 구조화된 JSON 응답을 강제하지 않고, 설명 전문을 그대로 저장하는 쪽으로 단순화한 게 맞았다 — "원본 근거와 분리"라는 요구사항은 저장 위치(컬럼)로 이미 충족되고, 텍스트 파싱까지 할 필요는 없었다.
+
+---
+
 ## 2026-11-30 — axe-core 접근성 검사가 Turbopack 번들링 때문에 계속 실패하던 문제 해결
 
 **현황**: Phase 3(Supabase 저장 + Markdown 보고서) 완료 후 end-to-end로 실제 사이트를 스캔해보니, 성능·SEO는 정상인데 접근성(axe-core) 검사가 거의 항상 `unverifiable`로 떨어졌다. `example.com`뿐 아니라 실존하는 `https://www.gecode.kr/`로도 재현됐다.

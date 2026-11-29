@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 import { runAccessibilityChecks } from "@/lib/scan/checks/accessibility";
 import { runPerformanceChecks } from "@/lib/scan/checks/performance";
 import { runSeoChecks } from "@/lib/scan/checks/seo";
@@ -9,6 +9,7 @@ import {
   scoreFromIssues,
   type CategoryResult,
   type CheckResult,
+  type ScanCategory,
 } from "@/lib/scan/types";
 
 const NAVIGATION_TIMEOUT_MS = 20_000;
@@ -33,17 +34,17 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
     await updateStep(jobId, "validate-url", "done");
     await updateStep(jobId, "performance", "in-progress");
 
-    const performance = await runPerformanceChecks(validatedUrl);
+    const performance = await runPerformanceStage(jobId, validatedUrl);
     checkResults.push(...performance.checks);
     await updateStep(jobId, "performance", "done");
     await updateStep(jobId, "accessibility", "in-progress");
 
-    const accessibilityChecks = await runAccessibilityChecks(page);
+    const accessibilityChecks = await runAccessibilityStage(jobId, page);
     checkResults.push(...accessibilityChecks);
     await updateStep(jobId, "accessibility", "done");
     await updateStep(jobId, "seo", "in-progress");
 
-    const seoChecks = await runSeoChecks(page, validatedUrl);
+    const seoChecks = await runSeoStage(jobId, page, validatedUrl);
     checkResults.push(...seoChecks);
     await updateStep(jobId, "seo", "done");
     await updateStep(jobId, "normalize", "in-progress");
@@ -83,6 +84,61 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
   } finally {
     await browser?.close();
   }
+}
+
+// Each check tool runs in its own isolated try/catch so one tool crashing
+// (e.g. axe-core occasionally throwing from deep inside Playwright/Node
+// internals) can't take down categories that would otherwise have succeeded
+// — it degrades to "unverifiable" for that category instead of aborting the
+// whole job.
+
+async function runPerformanceStage(
+  jobId: string,
+  targetUrl: string,
+): Promise<{ score: number; checks: CheckResult[] }> {
+  try {
+    return await runPerformanceChecks(targetUrl);
+  } catch (error) {
+    console.error(`[scan:${jobId}] performance check crashed`, error);
+    return { score: 0, checks: [unverifiableCheck("performance", "perf.lighthouse", "Lighthouse", "lighthouse@13.6.0")] };
+  }
+}
+
+async function runAccessibilityStage(jobId: string, page: Page): Promise<CheckResult[]> {
+  try {
+    return await runAccessibilityChecks(page);
+  } catch (error) {
+    console.error(`[scan:${jobId}] accessibility check crashed`, error);
+    return [unverifiableCheck("accessibility", "a11y.axe-core", "axe-core", "axe-core@4.14.1")];
+  }
+}
+
+async function runSeoStage(jobId: string, page: Page, targetUrl: string): Promise<CheckResult[]> {
+  try {
+    return await runSeoChecks(page, targetUrl);
+  } catch (error) {
+    console.error(`[scan:${jobId}] seo check crashed`, error);
+    return [unverifiableCheck("seo", "seo.checker", "렌더링된 DOM 파싱", "sitelen-seo-checker@0.1.0")];
+  }
+}
+
+function unverifiableCheck(
+  category: ScanCategory,
+  checkId: string,
+  verificationMethod: string,
+  toolVersion: string,
+): CheckResult {
+  return {
+    checkId,
+    category,
+    severity: "medium",
+    evidence: `${CATEGORY_LABEL[category]} 검사 중 예기치 않은 오류가 발생해 결과를 확인할 수 없습니다.`,
+    recommendation: "대상 페이지가 정상적으로 로드되는지 확인한 뒤 다시 시도하세요.",
+    status: "unverifiable",
+    verificationMethod,
+    toolVersion,
+    timestamp: new Date().toISOString(),
+  };
 }
 
 function buildCategoryResults(performanceScore: number, checks: CheckResult[]): CategoryResult[] {

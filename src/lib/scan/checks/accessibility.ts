@@ -30,7 +30,8 @@ async function runOnce(page: Page): Promise<CheckResult[] | null> {
   let results;
   try {
     results = await new AxeBuilder({ page }).analyze();
-  } catch {
+  } catch (error) {
+    console.error("axe-core analyze() failed", error instanceof Error ? error.message : error);
     return null;
   }
 

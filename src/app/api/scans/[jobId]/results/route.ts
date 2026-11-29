@@ -23,5 +23,6 @@ export async function GET(
     status: job.status,
     categoryResults: job.categoryResults,
     checkResults: job.checkResults,
+    aiExplanation: job.aiExplanation,
   });
 }

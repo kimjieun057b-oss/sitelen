@@ -43,6 +43,15 @@ export function buildMarkdownReport(job: ScanJob): string {
     lines.push("");
   }
 
+  if (job.aiExplanation) {
+    lines.push("## AI 해석 (참고용)");
+    lines.push("");
+    lines.push(`> 이 섹션은 AI(${job.aiExplanation.provider}/${job.aiExplanation.model})가 생성한 참고용 설명입니다. 위 세부 검사 결과가 근거의 원본입니다.`);
+    lines.push("");
+    lines.push(job.aiExplanation.text);
+    lines.push("");
+  }
+
   lines.push("---");
   lines.push("");
   lines.push(`※ ${SCAN_DISCLAIMER}`);

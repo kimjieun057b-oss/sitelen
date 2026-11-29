@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AiExplanation } from "@/lib/ai/types";
 
 export const ScanCategorySchema = z.enum([
   "performance",
@@ -86,6 +87,7 @@ export type ScanJob = {
   steps: ScanStep[];
   categoryResults: CategoryResult[];
   checkResults: CheckResult[];
+  aiExplanation: AiExplanation | null;
   error: string | null;
   createdAt: string;
   finishedAt: string | null;

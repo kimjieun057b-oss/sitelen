@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, RotateCcw } from "lucide-react";
+import AiExplanationCard from "@/components/domain/AiExplanationCard";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import ScanProgress from "@/components/domain/ScanProgress";
 import ScanResultSummary from "@/components/domain/ScanResultSummary";
 import CheckResultList from "@/components/domain/CheckResultList";
 import ReportDownloadButton from "@/components/domain/ReportDownloadButton";
 import { SCAN_DISCLAIMER, getCheckTitle, sortBySeverity } from "@/lib/scan/check-labels";
+import type { AiExplanation } from "@/lib/ai/types";
 import type { CategoryResult, CheckResult, ScanJobStatus, ScanStep } from "@/lib/scan/types";
 
 const POLL_INTERVAL_MS = 1500;
@@ -27,6 +29,7 @@ type JobResultsResponse = {
   status: ScanJobStatus;
   categoryResults: CategoryResult[];
   checkResults: CheckResult[];
+  aiExplanation: AiExplanation | null;
 };
 
 type ScanJobViewProps = {
@@ -253,6 +256,8 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
               last
             />
           </div>
+
+          <AiExplanationCard jobId={job.jobId} initialExplanation={results.aiExplanation} />
 
           <ReportDownloadButton reportUrl={`/api/scans/${job.jobId}/report`} />
         </aside>

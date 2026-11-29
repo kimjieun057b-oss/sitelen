@@ -1,4 +1,5 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import type { AiExplanation } from "@/lib/ai/types";
 import type {
   CategoryResult,
   CheckResult,
@@ -16,6 +17,7 @@ type ScanJobRow = {
   status: ScanJob["status"];
   steps_json: ScanStep[];
   category_results_json: CategoryResult[];
+  ai_explanation_json: AiExplanation | null;
   error: string | null;
   created_at: string;
   finished_at: string | null;
@@ -62,6 +64,7 @@ export async function createJob(
     status: "queued",
     steps_json: steps,
     category_results_json: [],
+    ai_explanation_json: null,
     error: null,
     created_at: createdAt,
     finished_at: null,
@@ -75,6 +78,7 @@ export async function createJob(
     steps,
     categoryResults: [],
     checkResults: [],
+    aiExplanation: null,
     error: null,
     createdAt,
     finishedAt: null,
@@ -86,7 +90,9 @@ export async function getJob(jobId: string): Promise<ScanJob | undefined> {
 
   const { data: jobRow, error: jobError } = await supabase
     .from("scan_jobs")
-    .select("id, target_url, status, steps_json, category_results_json, error, created_at, finished_at")
+    .select(
+      "id, target_url, status, steps_json, category_results_json, ai_explanation_json, error, created_at, finished_at",
+    )
     .eq("id", jobId)
     .maybeSingle<ScanJobRow>();
   if (jobError) throw jobError;
@@ -107,6 +113,7 @@ export async function getJob(jobId: string): Promise<ScanJob | undefined> {
     steps: jobRow.steps_json,
     categoryResults: jobRow.category_results_json,
     checkResults: (resultRows ?? []).map(rowToCheckResult),
+    aiExplanation: jobRow.ai_explanation_json,
     error: jobRow.error,
     createdAt: jobRow.created_at,
     finishedAt: jobRow.finished_at,
@@ -125,6 +132,7 @@ export async function updateJob(
   if (patch.finishedAt !== undefined) jobPatch.finished_at = patch.finishedAt;
   if (patch.categoryResults !== undefined) jobPatch.category_results_json = patch.categoryResults;
   if (patch.steps !== undefined) jobPatch.steps_json = patch.steps;
+  if (patch.aiExplanation !== undefined) jobPatch.ai_explanation_json = patch.aiExplanation;
 
   if (Object.keys(jobPatch).length > 0) {
     const { error } = await supabase.from("scan_jobs").update(jobPatch).eq("id", jobId);

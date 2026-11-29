@@ -1,17 +1,17 @@
 import PageContainer from "@/components/layout/PageContainer";
-import ScanProgress, { type ScanStep } from "@/components/domain/ScanProgress";
+import Spinner from "@/components/ui/Spinner";
 
-const steps: ScanStep[] = [
-  { id: "validate-url", label: "URL 검증", state: "done" },
-  { id: "run-tools", label: "검사 도구 실행", state: "in-progress" },
-  { id: "normalize", label: "결과 정규화", state: "pending" },
-  { id: "store", label: "결과 저장", state: "pending" },
-];
-
+// This is Next.js's static Suspense fallback for the very first navigation —
+// it cannot receive props, so it can't reflect a specific job's real progress.
+// The live, step-by-step progress view is rendered by `ScanJobView` (a client
+// component that polls `/api/scans/:jobId`) once this flash of a skeleton is
+// replaced by the actual page.
 export default function ScanDetailLoading() {
   return (
     <PageContainer>
-      <ScanProgress targetUrl="https://example.com" steps={steps} />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 py-24">
+        <Spinner label="진단 결과를 불러오는 중입니다" />
+      </div>
     </PageContainer>
   );
 }

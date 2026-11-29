@@ -1,29 +1,30 @@
-import { Badge } from "@/components/ui/badge";
+import type { ScanStatus } from "@/lib/scan/types";
+import { STATE_LABEL } from "@/lib/scan/check-labels";
+import { cn } from "@/lib/utils";
 
-export type ScanStatus = "found" | "improved" | "unresolved" | "unverifiable";
+export type { ScanStatus } from "@/lib/scan/types";
 
-const STATUS_LABEL: Record<ScanStatus, string> = {
-  found: "문제 발견",
-  improved: "개선됨",
-  unresolved: "미해결",
-  unverifiable: "검증 불가",
-};
-
-const STATUS_CLASSNAME: Record<ScanStatus, string> = {
-  found: "border-amber-200 bg-amber-50 text-amber-800",
-  improved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  unresolved: "border-red-200 bg-red-50 text-red-800",
-  unverifiable: "border-border bg-muted text-muted-foreground",
-};
+const GOOD_STATUSES: ScanStatus[] = ["improved"];
 
 type StatusBadgeProps = {
   status: ScanStatus;
 };
 
 export default function StatusBadge({ status }: StatusBadgeProps) {
+  const isGood = GOOD_STATUSES.includes(status);
+
   return (
-    <Badge variant="outline" className={STATUS_CLASSNAME[status]}>
-      {STATUS_LABEL[status]}
-    </Badge>
+    <span
+      className={cn(
+        "rounded-[5px] px-[7px] py-1 text-[9px] font-semibold",
+        isGood
+          ? "bg-[color-mix(in_oklch,var(--tone-green)_20%,transparent)] text-[color:color-mix(in_oklch,var(--tone-green)_70%,white_15%)]"
+          : status === "unverifiable"
+            ? "bg-muted text-muted-foreground"
+            : "bg-[color-mix(in_oklch,var(--tone-yellow)_22%,transparent)] text-[color:color-mix(in_oklch,var(--tone-yellow)_75%,var(--tone-text)_10%)]",
+      )}
+    >
+      {STATE_LABEL[status]}
+    </span>
   );
 }

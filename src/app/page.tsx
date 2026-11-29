@@ -1,76 +1,55 @@
 import Link from "next/link";
+import { Check, Sparkle } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import PageContainer from "@/components/layout/PageContainer";
 import ScanUrlForm from "@/components/domain/ScanUrlForm";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import CheckCoverageGrid, {
-  type CheckCoverageItem,
-} from "@/components/domain/CheckCoverageGrid";
+import CategoryFeatureGrid, { type CategoryFeature } from "@/components/domain/CategoryFeatureGrid";
 import FeatureScopeSection from "@/components/domain/FeatureScopeSection";
 import type { FeatureScope } from "@/components/domain/FeatureScopeCard";
 
-const checkCoverageItems: CheckCoverageItem[] = [
+const categoryFeatures: CategoryFeature[] = [
   {
-    id: "perf-lighthouse",
-    category: "성능",
-    name: "Lighthouse 성능 지표",
-    description: "로딩 속도와 상호작용 지연을 핵심 지표로 측정합니다.",
+    category: "performance",
+    name: "Performance",
+    description: "Lighthouse 지표와 이미지·리소스 개선 후보를 확인합니다.",
   },
   {
-    id: "perf-resource",
-    category: "성능",
-    name: "이미지, 리소스 최적화",
-    description: "큰 이미지와 불필요한 리소스를 찾아 개선 후보로 표시합니다.",
+    category: "seo",
+    name: "SEO",
+    description: "메타 정보, canonical, robots, sitemap, 구조화 데이터를 점검합니다.",
   },
   {
-    id: "seo-meta",
-    category: "기본 SEO",
-    name: "Title, Description, Canonical",
-    description: "검색 결과에 노출되는 핵심 메타 정보를 확인합니다.",
+    category: "accessibility",
+    name: "Accessibility",
+    description: "axe-core 기반 접근성 문제와 대체 텍스트, 폼 레이블을 확인합니다.",
   },
   {
-    id: "seo-sitemap",
-    category: "기본 SEO",
-    name: "Robots, Sitemap, 구조화 데이터",
-    description: "크롤러가 페이지를 올바르게 찾고 이해하는지 점검합니다.",
+    category: "security",
+    name: "Security",
+    description: "HTTPS, 보안 헤더, 공개 설정 및 쿠키 관련 항목을 관찰합니다.",
   },
   {
-    id: "a11y-axe",
-    category: "접근성",
-    name: "axe-core 자동 검사",
-    description: "자동화된 접근성 규칙 위반 항목을 근거와 함께 수집합니다.",
+    category: "aeo",
+    name: "AEO / GEO",
+    description: "콘텐츠 구조, 답변 명확성, 출처 단서와 크롤러 접근성을 살펴봅니다.",
+  },
+];
+
+const howItWorks = [
+  {
+    num: "01 / DIAGNOSE",
+    title: "웹사이트 진단",
+    description: "공개 URL을 입력하면 검사 도구가 웹사이트를 확인하고 관찰 근거를 수집합니다.",
   },
   {
-    id: "a11y-alt",
-    category: "접근성",
-    name: "이미지 대체 텍스트, 폼 레이블",
-    description: "스크린 리더 사용자가 콘텐츠를 이해할 수 있는지 확인합니다.",
+    num: "02 / IMPROVE",
+    title: "개선 방향 확인",
+    description: "문제의 우선순위와 권장 조치를 확인하고, 향후 AI 기반 코드 개선으로 확장합니다.",
   },
   {
-    id: "sec-https",
-    category: "보안",
-    name: "HTTPS, 보안 헤더",
-    description: "전송 구간 암호화와 주요 보안 헤더 설정 여부를 검사합니다.",
-  },
-  {
-    id: "sec-cookie",
-    category: "보안",
-    name: "공개 설정, 쿠키 관찰",
-    description: "의도치 않게 노출된 설정과 쿠키 속성을 관찰합니다.",
-  },
-  {
-    id: "aeo-structure",
-    category: "AEO/GEO",
-    name: "콘텐츠 구조, 명확한 답변",
-    description: "질문에 바로 답하는 콘텐츠 구조인지 휴리스틱으로 살펍니다.",
-  },
-  {
-    id: "aeo-crawler",
-    category: "AEO/GEO",
-    name: "크롤러 접근성, 출처 단서",
-    description: "AI 크롤러 접근 가능 여부와 출처 신호를 함께 확인합니다.",
+    num: "03 / VERIFY",
+    title: "변경 사항 검증",
+    description: "테스트와 재진단으로 실제 개선 여부를 확인하고 변경 전후를 비교합니다.",
   },
 ];
 
@@ -135,35 +114,46 @@ const featureScopes: FeatureScope[] = [
 export default function HomePage() {
   return (
     <>
-      <section
-        id="scan"
-        aria-labelledby="hero-heading"
-        className="relative overflow-hidden"
-      >
+      <section id="scan" aria-labelledby="hero-heading" className="relative overflow-hidden">
         <PageContainer>
-          <div className="relative flex flex-col items-center gap-8 py-24 text-center sm:py-32">
-            <SectionHeading
+          <div className="mx-auto flex max-w-[860px] flex-col items-center gap-0 py-16 text-center sm:py-24">
+            <span className="eyebrow-pill">
+              <Sparkle className="size-3.5" aria-hidden="true" />
+              WEBSITE INTELLIGENCE PLATFORM
+            </span>
+            <h1
               id="hero-heading"
-              size="lg"
-              align="center"
-              title={
-                <>
-                  Evidence,
-                  <br />
-                  Not Guesswork.
-                </>
-              }
-              description="URL 하나로 성능, SEO, 접근성, 보안, AEO를 진단합니다. AI가 제안한 코드 수정은 적용 전에 테스트로 다시 검증합니다."
-            />
-            <div className="w-full max-w-2xl">
+              className="mt-5 text-[42px] leading-[1.08] font-extrabold tracking-[-0.055em] text-foreground sm:text-[58px] lg:text-[68px]"
+            >
+              Evidence,
+              <br />
+              <span className="text-hero-gradient">Not Guesswork.</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-[620px] text-base leading-[1.8] text-muted-foreground sm:text-[16px]">
+              URL 하나로 성능, SEO, 접근성, 보안, AEO를 진단합니다. AI가 제안한 코드 수정은 적용 전에
+              테스트로 다시 검증합니다.
+            </p>
+            <div className="mt-8 w-full max-w-[760px]">
               <ScanUrlForm />
             </div>
-            <Link
-              href="#checks"
-              className={buttonVariants({ variant: "link" })}
-            >
-              검사 항목 모두 보기
-            </Link>
+            <p className="mt-3 text-[11px] text-muted-foreground">
+              계정 없이 바로 시작 · <span className="text-foreground/80">개인 API 키 불필요</span> · 공개
+              웹사이트 대상
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Check className="size-3.5 text-success" aria-hidden="true" />
+                근거 기반 진단
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check className="size-3.5 text-success" aria-hidden="true" />
+                결과 Markdown 다운로드
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check className="size-3.5 text-success" aria-hidden="true" />
+                검증 불가 항목 별도 표시
+              </span>
+            </div>
           </div>
         </PageContainer>
       </section>
@@ -172,44 +162,52 @@ export default function HomePage() {
         <section
           id="checks"
           aria-labelledby="checks-heading"
-          className="flex flex-col gap-10 border-t border-border py-20 sm:py-28"
+          className="flex flex-col gap-6 border-t border-border py-14 sm:py-16"
         >
           <SectionHeading
             id="checks-heading"
-            title={
-              <>
-                Every Check Leaves
-                <br />
-                Evidence Behind.
-              </>
-            }
+            kicker="WHAT WE CHECK"
+            title="웹사이트의 핵심 품질을 한눈에"
+            description="다섯 가지 영역을 동일한 기준으로 검사하고 결과를 정리합니다."
           />
-          <div className="flex flex-wrap gap-4">
-            <Link
-              href="#scan"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "rounded-full",
-              )}
-            >
-              지금 진단하기
-            </Link>
-            <Link
-              href="/scan/sample"
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "rounded-full",
-              )}
-            >
-              샘플 리포트 보기
-            </Link>
-          </div>
-          <CheckCoverageGrid items={checkCoverageItems} />
+          <CategoryFeatureGrid items={categoryFeatures} />
+        </section>
+
+        <section aria-labelledby="how-heading" className="flex flex-col gap-6 pb-16 sm:pb-20">
+          <SectionHeading
+            id="how-heading"
+            kicker="HOW IT WORKS"
+            title="진단에서 검증까지, 명확한 과정"
+            description="결과를 보여주는 데서 끝나지 않고 개선 여부를 확인할 수 있도록 설계합니다."
+          />
+          <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            {howItWorks.map((step) => (
+              <li key={step.num}>
+                <article className="how-card flex h-full flex-col gap-1.5 p-[22px]">
+                  <span className="font-mono text-[11px] text-[color:color-mix(in_oklch,var(--tone-blue)_55%,var(--tone-text-muted))]">
+                    {step.num}
+                  </span>
+                  <h3 className="mt-2 text-sm font-semibold text-foreground">{step.title}</h3>
+                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                </article>
+              </li>
+            ))}
+          </ul>
         </section>
       </PageContainer>
 
       <PageContainer>
-        <FeatureScopeSection scopes={featureScopes} />
+        <div id="scope">
+          <FeatureScopeSection scopes={featureScopes} />
+        </div>
+      </PageContainer>
+
+      <PageContainer>
+        <div className="border-t border-border py-6 text-center">
+          <Link href="/scan/sample" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            샘플 진단 리포트 보기
+          </Link>
+        </div>
       </PageContainer>
     </>
   );

@@ -1,0 +1,45 @@
+# SEO 검사 테스트 기록
+
+> 목적: `src/lib/scan/checks/seo.ts`가 실제 사이트에서 무엇을 발견하고 무엇을 놓치는지 누적 기록해, 체크 항목의 정확성·일관성을 추적하고 이후 Phase 7(하네스 효과 평가)의 baseline 데이터로도 쓸 수 있게 한다.
+> 코드가 "무엇을 바꿨는지"는 git log, 작업 과정 전반의 회고는 [HISTORY.md](HISTORY.md)를 참고. 이 문서는 "같은 검사를 실행했을 때 실제로 어떤 점수·결과가 나왔는지"만 남긴다.
+
+## 기록 방식
+
+- **새 테스트 세션은 파일 맨 위에 추가한다** (최신이 먼저 보이도록).
+- 세션 제목은 `## YYYY-MM-DD — 테스트 맥락` 형식 (예: 어떤 변경 직후 검증했는지).
+- 세션 안에는 그때 실행한 모든 대상의 요약 표를 먼저 두고, 특이사항이 있으면 표 아래에 짧게 적는다.
+- 요약 표 컬럼: **대상 URL / SEO 점수 / 발견 항목 / 작업 ID(UTC 시각)**.
+- 같은 대상을 반복 테스트했을 때 점수나 발견 항목이 달라지면 반드시 적는다 — 그 자체가 체크 로직의 일관성에 대한 신호다.
+
+---
+
+## 2026-11-30 — Phase 3 end-to-end 검증 + axe-core 버그 수정 전후 비교
+
+Supabase 저장 연동을 검증하면서 동시에 SEO 체크 결과를 수집했다. 같은 `https://www.gecode.kr/`을 axe-core 버그 수정(`serverExternalPackages` 조정) 전후로 여러 번 반복 실행했는데, **SEO 점수와 발견 항목은 매 실행마다 100% 동일**했다 — 이번에 발견된 축 간 간섭 문제(접근성 검사가 번들링 이슈로 실패)가 SEO 체크 결과 자체에는 영향을 주지 않았다는 뜻.
+
+| 대상 URL | SEO 점수 | 발견 항목 | 작업 ID (UTC 시각) |
+|---|---|---|---|
+| `https://example.com` | 61 | meta description 누락, canonical 누락, 구조화 데이터 없음, robots.txt 404, sitemap.xml 404 (5건) | `faee6214-…` (2026-11-29T15:18) |
+| `https://www.gecode.kr/` | 100 | 없음 | `8a612101-…` (2026-11-29T15:26) |
+| `https://www.gecode.kr/` | 100 | 없음 (재실행, axe 버그 수정 전) | `6cbe1434-…` (2026-11-29T15:32) |
+| `https://www.gecode.kr/` | 100 | 없음 (재실행, axe 버그 수정 후) | `a7d17971-…` (2026-11-29T15:35) |
+| `https://www.gecode.kr/` | 100 | 없음 (재실행) | `1395cdda-…` (2026-11-29T15:36) |
+| `https://www.gecode.kr/` | 100 | 없음 (재실행) | `37badf62-…` (2026-11-29T15:36) |
+
+### `https://example.com` 상세 (61점)
+
+| checkId | 심각도 | 근거 | 상태 |
+|---|---|---|---|
+| `seo.canonical` | medium | `link[rel="canonical"]` 태그를 찾지 못함 | found |
+| `seo.meta-description` | medium | `meta[name="description"]` 태그를 찾지 못함 | found |
+| `seo.structured-data` | low | JSON-LD 구조화 데이터를 찾지 못함 | found |
+| `seo.robots-txt` | low | `robots.txt` 요청이 404 | found |
+| `seo.sitemap` | low | `sitemap.xml` 요청이 404 | found |
+
+### `https://www.gecode.kr/` 상세 (100점, 전 회차 동일)
+
+발견된 문제 없음 — title/description/canonical/구조화 데이터/robots.txt/sitemap.xml 체크를 모두 통과.
+
+**비고**:
+- `example.com`은 IANA가 문서/예시용으로 운영하는 극단적으로 단순한 페이지라 SEO 메타데이터가 거의 없는 게 당연하다. 61점은 체크 로직이 잘못된 게 아니라 대상 자체의 실제 상태를 정확히 반영한 결과로 보인다.
+- 아직 실제 SEO 문제가 있는 "중간 복잡도" 사이트로는 테스트해보지 않았다 — `seo.title`(제목 누락) 체크는 이번 세션에서 한 번도 발생하지 않아 실제로 발견되는지 아직 확인되지 않았다.

@@ -28,7 +28,12 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const jobId = randomUUID();
-  createJob(jobId, parsed.data.targetUrl, createInitialSteps());
+  try {
+    await createJob(jobId, parsed.data.targetUrl, createInitialSteps());
+  } catch (error) {
+    console.error(`[scan:${jobId}] failed to create job`, error);
+    return fail("INTERNAL_ERROR", "진단 작업을 생성하지 못했습니다.", 500);
+  }
 
   // Fire-and-forget: the scan runs in the background while the client polls status.
   void runScanJob(jobId, parsed.data.targetUrl).catch((error: unknown) => {

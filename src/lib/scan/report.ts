@@ -1,0 +1,51 @@
+import { SCAN_DISCLAIMER, STATE_LABEL, getCheckTitle, sortBySeverity } from "@/lib/scan/check-labels";
+import { CATEGORY_LABEL, SEVERITY_LABEL, type ScanJob } from "@/lib/scan/types";
+
+export function buildMarkdownReport(job: ScanJob): string {
+  const lines: string[] = [];
+
+  lines.push("# Sitelen 진단 보고서");
+  lines.push("");
+  lines.push(`- 대상 URL: ${job.targetUrl}`);
+  lines.push(`- 작업 ID: ${job.jobId}`);
+  lines.push(`- 진단 시작: ${job.createdAt}`);
+  if (job.finishedAt) lines.push(`- 진단 완료: ${job.finishedAt}`);
+  lines.push(`- 상태: ${job.status}`);
+  if (job.error) lines.push(`- 참고: ${job.error}`);
+  lines.push("");
+
+  lines.push("## 카테고리별 점수");
+  lines.push("");
+  lines.push("| 카테고리 | 점수 | 요약 |");
+  lines.push("|---|---|---|");
+  for (const category of job.categoryResults) {
+    lines.push(`| ${category.label} | ${category.score} | ${category.summary} |`);
+  }
+  lines.push("");
+
+  lines.push("## 세부 검사 결과");
+  lines.push("");
+  const sorted = sortBySeverity(job.checkResults);
+  if (sorted.length === 0) {
+    lines.push("발견된 항목이 없습니다.");
+    lines.push("");
+  }
+  for (const check of sorted) {
+    lines.push(`### ${getCheckTitle(check)}`);
+    lines.push("");
+    lines.push(`- 카테고리: ${CATEGORY_LABEL[check.category]}`);
+    lines.push(`- 심각도: ${SEVERITY_LABEL[check.severity]}`);
+    lines.push(`- 상태: ${STATE_LABEL[check.status]}`);
+    lines.push(`- 근거: ${check.evidence}`);
+    lines.push(`- 권장 조치: ${check.recommendation}`);
+    lines.push(`- 검증 방법: ${check.verificationMethod} (${check.toolVersion})`);
+    lines.push(`- 측정 시각: ${check.timestamp}`);
+    lines.push("");
+  }
+
+  lines.push("---");
+  lines.push("");
+  lines.push(`※ ${SCAN_DISCLAIMER}`);
+
+  return lines.join("\n");
+}

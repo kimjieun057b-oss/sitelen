@@ -14,7 +14,7 @@ import {
 const NAVIGATION_TIMEOUT_MS = 20_000;
 
 export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<void> {
-  updateJob(jobId, { status: "running" });
+  await updateJob(jobId, { status: "running" });
 
   const checkResults: CheckResult[] = [];
   let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null;
@@ -30,40 +30,40 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
     page.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
     await page.goto(validatedUrl, { waitUntil: "load" });
 
-    updateStep(jobId, "validate-url", "done");
-    updateStep(jobId, "performance", "in-progress");
+    await updateStep(jobId, "validate-url", "done");
+    await updateStep(jobId, "performance", "in-progress");
 
     const performance = await runPerformanceChecks(validatedUrl);
     checkResults.push(...performance.checks);
-    updateStep(jobId, "performance", "done");
-    updateStep(jobId, "accessibility", "in-progress");
+    await updateStep(jobId, "performance", "done");
+    await updateStep(jobId, "accessibility", "in-progress");
 
     const accessibilityChecks = await runAccessibilityChecks(page);
     checkResults.push(...accessibilityChecks);
-    updateStep(jobId, "accessibility", "done");
-    updateStep(jobId, "seo", "in-progress");
+    await updateStep(jobId, "accessibility", "done");
+    await updateStep(jobId, "seo", "in-progress");
 
     const seoChecks = await runSeoChecks(page, validatedUrl);
     checkResults.push(...seoChecks);
-    updateStep(jobId, "seo", "done");
-    updateStep(jobId, "normalize", "in-progress");
+    await updateStep(jobId, "seo", "done");
+    await updateStep(jobId, "normalize", "in-progress");
 
     const categoryResults = buildCategoryResults(performance.score, checkResults);
 
-    updateStep(jobId, "normalize", "done");
-    updateJob(jobId, {
+    await updateStep(jobId, "normalize", "done");
+    await updateJob(jobId, {
       status: "completed",
       categoryResults,
       checkResults,
       finishedAt: new Date().toISOString(),
     });
   } catch (error) {
-    const job = getJob(jobId);
+    const job = await getJob(jobId);
     const failedStep = job?.steps.find((step) => step.state === "in-progress");
-    if (failedStep) updateStep(jobId, failedStep.id, "failed");
+    if (failedStep) await updateStep(jobId, failedStep.id, "failed");
 
     if (error instanceof SsrfBlockedError) {
-      updateJob(jobId, {
+      await updateJob(jobId, {
         status: "failed",
         error: error.message,
         finishedAt: new Date().toISOString(),
@@ -73,7 +73,7 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
 
     // Partial results: report whatever checks did complete rather than discarding them.
     const categoryResults = buildCategoryResults(0, checkResults);
-    updateJob(jobId, {
+    await updateJob(jobId, {
       status: checkResults.length > 0 ? "partial" : "failed",
       error: error instanceof Error ? error.message : "알 수 없는 오류가 발생했습니다.",
       categoryResults,

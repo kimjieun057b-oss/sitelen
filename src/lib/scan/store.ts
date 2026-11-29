@@ -1,9 +1,74 @@
-import type { CategoryResult, CheckResult, ScanJob, ScanStep } from "@/lib/scan/types";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import type {
+  CategoryResult,
+  CheckResult,
+  ScanCategory,
+  ScanJob,
+  ScanStep,
+  ScanStepState,
+} from "@/lib/scan/types";
 
-const jobs = new Map<string, ScanJob>();
+const REQUESTED_CHECKS: ScanCategory[] = ["performance", "seo", "accessibility"];
 
-export function createJob(jobId: string, targetUrl: string, steps: ScanStep[]): ScanJob {
-  const job: ScanJob = {
+type ScanJobRow = {
+  id: string;
+  target_url: string;
+  status: ScanJob["status"];
+  steps_json: ScanStep[];
+  category_results_json: CategoryResult[];
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+};
+
+type ScanResultRow = {
+  check_id: string;
+  category: CheckResult["category"];
+  severity: CheckResult["severity"];
+  evidence_json: string;
+  recommendation: string;
+  status: CheckResult["status"];
+  verification_method: string;
+  tool_version: string;
+  created_at: string;
+};
+
+function rowToCheckResult(row: ScanResultRow): CheckResult {
+  return {
+    checkId: row.check_id,
+    category: row.category,
+    severity: row.severity,
+    evidence: row.evidence_json,
+    recommendation: row.recommendation,
+    status: row.status,
+    verificationMethod: row.verification_method,
+    toolVersion: row.tool_version,
+    timestamp: row.created_at,
+  };
+}
+
+export async function createJob(
+  jobId: string,
+  targetUrl: string,
+  steps: ScanStep[],
+): Promise<ScanJob> {
+  const supabase = getSupabaseAdminClient();
+  const createdAt = new Date().toISOString();
+
+  const { error } = await supabase.from("scan_jobs").insert({
+    id: jobId,
+    target_url: targetUrl,
+    requested_checks: REQUESTED_CHECKS,
+    status: "queued",
+    steps_json: steps,
+    category_results_json: [],
+    error: null,
+    created_at: createdAt,
+    finished_at: null,
+  });
+  if (error) throw error;
+
+  return {
     jobId,
     targetUrl,
     status: "queued",
@@ -11,107 +76,101 @@ export function createJob(jobId: string, targetUrl: string, steps: ScanStep[]): 
     categoryResults: [],
     checkResults: [],
     error: null,
-    createdAt: new Date().toISOString(),
+    createdAt,
     finishedAt: null,
   };
-  jobs.set(jobId, job);
-  return job;
 }
 
-export function getJob(jobId: string): ScanJob | undefined {
-  return jobs.get(jobId);
+export async function getJob(jobId: string): Promise<ScanJob | undefined> {
+  const supabase = getSupabaseAdminClient();
+
+  const { data: jobRow, error: jobError } = await supabase
+    .from("scan_jobs")
+    .select("id, target_url, status, steps_json, category_results_json, error, created_at, finished_at")
+    .eq("id", jobId)
+    .maybeSingle<ScanJobRow>();
+  if (jobError) throw jobError;
+  if (!jobRow) return undefined;
+
+  const { data: resultRows, error: resultsError } = await supabase
+    .from("scan_results")
+    .select("check_id, category, severity, evidence_json, recommendation, status, verification_method, tool_version, created_at")
+    .eq("job_id", jobId)
+    .order("created_at", { ascending: true })
+    .returns<ScanResultRow[]>();
+  if (resultsError) throw resultsError;
+
+  return {
+    jobId: jobRow.id,
+    targetUrl: jobRow.target_url,
+    status: jobRow.status,
+    steps: jobRow.steps_json,
+    categoryResults: jobRow.category_results_json,
+    checkResults: (resultRows ?? []).map(rowToCheckResult),
+    error: jobRow.error,
+    createdAt: jobRow.created_at,
+    finishedAt: jobRow.finished_at,
+  };
 }
 
-export function updateJob(jobId: string, patch: Partial<ScanJob>): ScanJob | undefined {
-  const job = jobs.get(jobId);
-  if (!job) return undefined;
-  const next = { ...job, ...patch };
-  jobs.set(jobId, next);
-  return next;
+export async function updateJob(
+  jobId: string,
+  patch: Partial<ScanJob>,
+): Promise<ScanJob | undefined> {
+  const supabase = getSupabaseAdminClient();
+
+  const jobPatch: Record<string, unknown> = {};
+  if (patch.status !== undefined) jobPatch.status = patch.status;
+  if (patch.error !== undefined) jobPatch.error = patch.error;
+  if (patch.finishedAt !== undefined) jobPatch.finished_at = patch.finishedAt;
+  if (patch.categoryResults !== undefined) jobPatch.category_results_json = patch.categoryResults;
+  if (patch.steps !== undefined) jobPatch.steps_json = patch.steps;
+
+  if (Object.keys(jobPatch).length > 0) {
+    const { error } = await supabase.from("scan_jobs").update(jobPatch).eq("id", jobId);
+    if (error) throw error;
+  }
+
+  if (patch.checkResults && patch.checkResults.length > 0) {
+    const rows = patch.checkResults.map((check) => ({
+      job_id: jobId,
+      check_id: check.checkId,
+      category: check.category,
+      severity: check.severity,
+      evidence_json: check.evidence,
+      recommendation: check.recommendation,
+      status: check.status,
+      verification_method: check.verificationMethod,
+      tool_version: check.toolVersion,
+      created_at: check.timestamp,
+    }));
+    const { error } = await supabase.from("scan_results").insert(rows);
+    if (error) throw error;
+  }
+
+  return getJob(jobId);
 }
 
-export function updateStep(jobId: string, stepId: string, state: ScanStep["state"]): void {
-  const job = jobs.get(jobId);
-  if (!job) return;
-  const steps = job.steps.map((step) => (step.id === stepId ? { ...step, state } : step));
-  jobs.set(jobId, { ...job, steps });
-}
+export async function updateStep(
+  jobId: string,
+  stepId: string,
+  state: ScanStepState,
+): Promise<void> {
+  const supabase = getSupabaseAdminClient();
 
-const SAMPLE_TARGET_URL = "https://example.com";
+  const { data, error } = await supabase
+    .from("scan_jobs")
+    .select("steps_json")
+    .eq("id", jobId)
+    .maybeSingle<{ steps_json: ScanStep[] }>();
+  if (error) throw error;
+  if (!data) return;
 
-const sampleCategoryResults: CategoryResult[] = [
-  { category: "performance", label: "성능", score: 78, summary: "LCP 개선이 필요합니다." },
-  { category: "seo", label: "기본 SEO", score: 85, summary: "일부 페이지에 meta description이 없습니다." },
-  { category: "accessibility", label: "접근성", score: 90, summary: "이미지 대체 텍스트가 일부 누락되었습니다." },
-  { category: "security", label: "보안", score: 70, summary: "일부 보안 헤더가 설정되지 않았습니다." },
-  { category: "aeo", label: "AEO/GEO", score: 65, summary: "콘텐츠 구조화가 제한적입니다." },
-];
+  const steps = data.steps_json.map((step) => (step.id === stepId ? { ...step, state } : step));
 
-const sampleCheckResults: CheckResult[] = [
-  {
-    checkId: "seo.meta-description",
-    category: "seo",
-    severity: "medium",
-    evidence: "3개 페이지에서 meta description 태그를 찾지 못했습니다.",
-    recommendation: "각 페이지에 고유한 meta description을 추가하세요.",
-    status: "found",
-    verificationMethod: "정적 HTML 파싱",
-    toolVersion: "sitelen-seo-checker@0.1.0",
-    timestamp: "2026-11-09T01:00:30Z",
-  },
-  {
-    checkId: "a11y.image-alt",
-    category: "accessibility",
-    severity: "high",
-    evidence: "이미지 12개 중 4개에 alt 속성이 없습니다.",
-    recommendation: "모든 이미지에 의미 있는 대체 텍스트를 추가하세요.",
-    status: "unresolved",
-    verificationMethod: "axe-core",
-    toolVersion: "axe-core@4.14.1",
-    timestamp: "2026-11-09T01:00:30Z",
-  },
-  {
-    checkId: "security.headers",
-    category: "security",
-    severity: "medium",
-    evidence: "Content-Security-Policy 헤더가 응답에 없습니다.",
-    recommendation: "서버 설정에서 CSP 헤더를 추가하세요.",
-    status: "unverifiable",
-    verificationMethod: "HTTP 헤더 검사",
-    toolVersion: "sitelen-security-checker@0.1.0",
-    timestamp: "2026-11-09T01:00:30Z",
-  },
-  {
-    checkId: "perf.image-compression",
-    category: "performance",
-    severity: "low",
-    evidence: "하네스 적용 후 재검증 결과 LCP가 3.2초에서 1.8초로 개선되었습니다.",
-    recommendation: "압축된 이미지가 다음 배포에서도 유지되는지 재확인하세요.",
-    status: "improved",
-    verificationMethod: "Lighthouse 재실행",
-    toolVersion: "lighthouse@13.6.0",
-    timestamp: "2026-11-09T01:00:30Z",
-  },
-];
-
-jobs.set("sample", {
-  jobId: "sample",
-  targetUrl: SAMPLE_TARGET_URL,
-  status: "completed",
-  steps: createSeededSteps(),
-  categoryResults: sampleCategoryResults,
-  checkResults: sampleCheckResults,
-  error: null,
-  createdAt: "2026-11-09T01:00:00Z",
-  finishedAt: "2026-11-09T01:00:30Z",
-});
-
-function createSeededSteps(): ScanStep[] {
-  return [
-    { id: "validate-url", label: "URL 검증", state: "done" },
-    { id: "performance", label: "성능 검사 (Lighthouse)", state: "done" },
-    { id: "accessibility", label: "접근성 검사 (axe-core)", state: "done" },
-    { id: "seo", label: "기본 SEO 검사", state: "done" },
-    { id: "normalize", label: "결과 정규화", state: "done" },
-  ];
+  const { error: updateError } = await supabase
+    .from("scan_jobs")
+    .update({ steps_json: steps })
+    .eq("id", jobId);
+  if (updateError) throw updateError;
 }

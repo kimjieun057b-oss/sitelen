@@ -1,5 +1,10 @@
 import type { CheckResult, ScanSeverity, ScanStatus } from "@/lib/scan/types";
 
+export const SCAN_DISCLAIMER =
+  "AEO/GEO는 관찰 가능한 콘텐츠 구조에 대한 휴리스틱 진단으로 검색 노출이나 AI 인용을 보장하지 않습니다. " +
+  "보안 관련 항목은 URL 공개 설정에 대한 관찰이며 저장소 코드 취약점 전체를 판정하지 않습니다. " +
+  "확인 불가 항목은 문제 없음으로 간주하지 않습니다.";
+
 export const SEVERITY_BADGE_LABEL: Record<ScanSeverity, string> = {
   high: "CRITICAL",
   medium: "WARNING",

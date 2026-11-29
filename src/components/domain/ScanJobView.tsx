@@ -8,7 +8,7 @@ import ScanProgress from "@/components/domain/ScanProgress";
 import ScanResultSummary from "@/components/domain/ScanResultSummary";
 import CheckResultList from "@/components/domain/CheckResultList";
 import ReportDownloadButton from "@/components/domain/ReportDownloadButton";
-import { getCheckTitle, sortBySeverity } from "@/lib/scan/check-labels";
+import { SCAN_DISCLAIMER, getCheckTitle, sortBySeverity } from "@/lib/scan/check-labels";
 import type { CategoryResult, CheckResult, ScanJobStatus, ScanStep } from "@/lib/scan/types";
 
 const POLL_INTERVAL_MS = 1500;
@@ -179,7 +179,7 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
             재검사
           </Link>
           <a
-            href={`/api/scan/${job.jobId}/report`}
+            href={`/api/scans/${job.jobId}/report`}
             className="btn-gradient flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold sm:flex-none"
           >
             <Download className="size-3.5" aria-hidden="true" />
@@ -254,15 +254,11 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
             />
           </div>
 
-          <ReportDownloadButton reportUrl={`/api/scan/${job.jobId}/report`} />
+          <ReportDownloadButton reportUrl={`/api/scans/${job.jobId}/report`} />
         </aside>
       </div>
 
-      <p className="text-[10px] leading-relaxed text-muted-foreground">
-        ※ AEO/GEO는 관찰 가능한 콘텐츠 구조에 대한 휴리스틱 진단으로 검색 노출이나 AI 인용을 보장하지
-        않습니다. 보안 관련 항목은 URL 공개 설정에 대한 관찰이며 저장소 코드 취약점 전체를 판정하지
-        않습니다. 확인 불가 항목은 문제 없음으로 간주하지 않습니다.
-      </p>
+      <p className="text-[10px] leading-relaxed text-muted-foreground">※ {SCAN_DISCLAIMER}</p>
     </div>
   );
 }

@@ -12,13 +12,13 @@ export default function Header() {
       <nav aria-label="주요 메뉴" className="hidden items-center gap-1.5 sm:flex">
         <Link
           href="/#checks"
-          className="rounded-lg px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-lg px-4 py-2.5 text-base font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           검사 항목
         </Link>
         <Link
           href="/#scope"
-          className="rounded-lg px-4 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-lg px-4 py-2.5 text-base font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           제공 범위
         </Link>
@@ -31,7 +31,7 @@ export default function Header() {
         <ThemeToggle />
         <Link
           href="/#scan"
-          className={cn("btn-gradient rounded-lg px-4 py-2.5 text-sm font-semibold")}
+          className={cn("btn-gradient rounded-lg px-4 py-2.5 text-base font-semibold")}
         >
           진단 시작
         </Link>

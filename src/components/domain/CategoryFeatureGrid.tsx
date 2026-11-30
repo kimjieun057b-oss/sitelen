@@ -47,8 +47,8 @@ export default function CategoryFeatureGrid({ items }: CategoryFeatureGridProps)
                 <Icon className="size-[18px]" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-1">
-                <h3 className="text-[13px] font-semibold text-foreground">{item.name}</h3>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">{item.description}</p>
+                <h3 className="text-base font-semibold text-foreground">{item.name}</h3>
+                <p className="text-base leading-relaxed text-muted-foreground">{item.description}</p>
               </div>
             </article>
           </li>

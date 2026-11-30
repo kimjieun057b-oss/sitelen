@@ -17,7 +17,7 @@ export default function Logo() {
       </span>
       <span className="text-foreground">
         SITELEN
-        <small className="-mt-0.5 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground">
+        <small className="-mt-0.5 block text-base font-medium tracking-[0.12em] text-muted-foreground">
           DIAGNOSE · IMPROVE · VERIFY
         </small>
       </span>

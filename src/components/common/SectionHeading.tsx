@@ -31,7 +31,7 @@ export default function SectionHeading({
         {title}
       </h2>
       {description && (
-        <p className={`max-w-2xl text-sm text-muted-foreground ${align === "center" ? "mx-auto" : ""}`}>
+        <p className={`max-w-2xl text-base text-muted-foreground ${align === "center" ? "mx-auto" : ""}`}>
           {description}
         </p>
       )}

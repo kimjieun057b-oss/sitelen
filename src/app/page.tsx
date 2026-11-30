@@ -136,11 +136,11 @@ export default function HomePage() {
             <div className="mt-8 w-full max-w-[760px]">
               <ScanUrlForm />
             </div>
-            <p className="mt-3 text-[11px] text-muted-foreground">
+            <p className="mt-3 text-base text-muted-foreground">
               계정 없이 바로 시작 · <span className="text-foreground/80">개인 API 키 불필요</span> · 공개
               웹사이트 대상
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[11px] text-muted-foreground">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-base text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Check className="size-3.5 text-success" aria-hidden="true" />
                 근거 기반 진단
@@ -184,11 +184,11 @@ export default function HomePage() {
             {howItWorks.map((step) => (
               <li key={step.num}>
                 <article className="how-card flex h-full flex-col gap-1.5 p-[22px]">
-                  <span className="font-mono text-[11px] text-[color:color-mix(in_oklch,var(--tone-blue)_55%,var(--tone-text-muted))]">
+                  <span className="font-mono text-base text-[color:color-mix(in_oklch,var(--tone-blue)_55%,var(--tone-text-muted))]">
                     {step.num}
                   </span>
-                  <h3 className="mt-2 text-sm font-semibold text-foreground">{step.title}</h3>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                  <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>
+                  <p className="text-base text-muted-foreground">{step.description}</p>
                 </article>
               </li>
             ))}
@@ -204,7 +204,7 @@ export default function HomePage() {
 
       <PageContainer>
         <div className="border-t border-border py-6 text-center">
-          <Link href="/scan/sample" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <Link href="/scan/sample" className="text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             샘플 진단 리포트 보기
           </Link>
         </div>

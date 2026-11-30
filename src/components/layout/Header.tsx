@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 flex h-[72px] items-center justify-between border-b border-border bg-background/88 px-6 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 flex h-18 items-center justify-between border-b border-border bg-background/88 px-6 backdrop-blur-xl">
       <Link href="/">
         <Logo />
       </Link>

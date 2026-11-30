@@ -116,7 +116,7 @@ export default function HomePage() {
     <>
       <section id="scan" aria-labelledby="hero-heading" className="relative overflow-hidden">
         <PageContainer>
-          <div className="mx-auto flex max-w-[860px] flex-col items-center gap-0 py-16 text-center sm:py-24">
+          <div className="mx-auto flex max-w-215 flex-col items-center gap-0 py-16 text-center sm:py-24">
             <span className="eyebrow-pill">
               <Sparkle className="size-3.5" aria-hidden="true" />
               WEBSITE INTELLIGENCE PLATFORM
@@ -129,11 +129,11 @@ export default function HomePage() {
               <br />
               <span className="text-hero-gradient">Not Guesswork.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-[620px] text-base leading-[1.8] text-muted-foreground sm:text-[16px]">
+            <p className="mx-auto mt-4 max-w-155 text-base leading-[1.8] text-muted-foreground sm:text-[16px]">
               URL 하나로 성능, SEO, 접근성, 보안, AEO를 진단합니다. AI가 제안한 코드 수정은 적용 전에
               테스트로 다시 검증합니다.
             </p>
-            <div className="mt-8 w-full max-w-[760px]">
+            <div className="mt-8 w-full max-w-190">
               <ScanUrlForm />
             </div>
             <p className="mt-3 text-base text-muted-foreground">
@@ -183,8 +183,8 @@ export default function HomePage() {
           <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             {howItWorks.map((step) => (
               <li key={step.num}>
-                <article className="how-card flex h-full flex-col gap-1.5 p-[22px]">
-                  <span className="font-mono text-base text-[color:color-mix(in_oklch,var(--tone-blue)_55%,var(--tone-text-muted))]">
+                <article className="how-card flex h-full flex-col gap-1.5 p-5.5">
+                  <span className="font-mono text-base text-[color-mix(in_oklch,var(--tone-blue)_55%,var(--tone-text-muted))]">
                     {step.num}
                   </span>
                   <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>

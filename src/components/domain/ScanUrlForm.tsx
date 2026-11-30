@@ -47,7 +47,7 @@ export default function ScanUrlForm() {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <form onSubmit={handleSubmit} className="scan-box flex flex-col gap-2 p-[9px] sm:flex-row">
+      <form onSubmit={handleSubmit} className="scan-box flex flex-col gap-2 p-2.25 sm:flex-row">
         <Label htmlFor="targetUrl" className="sr-only">
           진단할 웹사이트 URL
         </Label>
@@ -58,12 +58,12 @@ export default function ScanUrlForm() {
           placeholder="https://yourwebsite.com"
           required
           disabled={loading}
-          className="min-w-0 flex-1 bg-transparent px-[17px] py-3.5 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:py-0"
+          className="min-w-0 flex-1 bg-transparent px-4.25 py-3.5 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:py-0"
         />
         <button
           type="submit"
           disabled={loading}
-          className="btn-gradient flex shrink-0 items-center justify-center gap-2 rounded-[11px] px-[22px] py-3.5 text-base font-semibold"
+          className="btn-gradient flex shrink-0 items-center justify-center gap-2 rounded-[11px] px-5.5 py-3.5 text-base font-semibold"
         >
           {loading ? "진단 준비 중" : "무료 진단 시작"}
           {!loading && <ArrowRight className="size-4" aria-hidden="true" />}

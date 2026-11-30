@@ -220,7 +220,7 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
 
         <aside className="flex flex-col gap-3.5">
           {priorities.length > 0 && (
-            <div className="panel side-card p-[18px]">
+            <div className="panel side-card p-4.5">
               <h3 className="mb-3.5 text-[13px] font-semibold text-foreground">Recommended priorities</h3>
               {priorities.map((issue, index) => (
                 <div key={issue.checkId} className="priority-row flex gap-2.5 py-2.5">
@@ -238,7 +238,7 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
             </div>
           )}
 
-          <div className="panel side-card p-[18px]">
+          <div className="panel side-card p-4.5">
             <h3 className="mb-3.5 text-[13px] font-semibold text-foreground">Scan information</h3>
             <InfoRow label="검사 도구" value="Lighthouse · axe-core" />
             <InfoRow label="발견된 항목" value={`${results.checkResults.length}건`} />
@@ -272,7 +272,7 @@ function RankBadge({ rank }: { rank: number }) {
   const tone = rank === 1 ? "var(--tone-red)" : rank === 2 ? "var(--tone-yellow)" : "var(--tone-blue)";
   return (
     <span
-      className="grid size-[23px] shrink-0 place-items-center rounded-[7px] font-mono text-[10px]"
+      className="grid size-5.75 shrink-0 place-items-center rounded-[7px] font-mono text-[10px]"
       style={{
         background: `color-mix(in oklch, ${tone} 20%, transparent), var(--tone-surface)`,
         color: tone,

@@ -21,10 +21,10 @@ export default function CheckResultItem({ result }: CheckResultItemProps) {
   return (
     <li>
       <details className="issue-card group">
-        <summary className="flex cursor-pointer list-none items-start gap-3 p-[15px] [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-start gap-3 p-3.75 [&::-webkit-details-marker]:hidden">
           <span
             className={cn(
-              "mt-0.5 min-w-[50px] shrink-0 rounded-[5px] px-1.5 py-1 text-center text-[9px] font-extrabold tracking-[0.04em]",
+              "mt-0.5 min-w-12.5 shrink-0 rounded-[5px] px-1.5 py-1 text-center text-[9px] font-extrabold tracking-[0.04em]",
               SEVERITY_BADGE_CLASSNAME[result.severity],
             )}
           >
@@ -52,7 +52,7 @@ export default function CheckResultItem({ result }: CheckResultItemProps) {
           />
         </summary>
 
-        <div className="issue-detail grid grid-cols-1 gap-3 p-[15px] sm:grid-cols-2 sm:pl-[77px]">
+        <div className="issue-detail grid grid-cols-1 gap-3 p-3.75 sm:grid-cols-2 sm:pl-19.25">
           <div className="flex flex-col gap-1.5">
             <label className="text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Observation / 관찰 근거

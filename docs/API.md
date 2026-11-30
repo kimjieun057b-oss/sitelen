@@ -47,7 +47,6 @@
 | `SSRF_BLOCKED` | 400 | localhost/사설 IP/메타데이터 주소 등 차단 대상 |
 | `RATE_LIMITED` | 429 | 요청 빈도·동시 실행 한도 초과 |
 | `TOOL_EXECUTION_FAILED` | 502 | 외부 검사 도구/모델 호출 실패 |
-| `AI_PROVIDER_ERROR` | 502 | AI 해석 provider adapter 호출 실패 |
 | `INTERNAL_ERROR` | 500 | 기타 서버 오류 |
 
 ### 1.4 레이트 리밋 / 비용 한도
@@ -122,32 +121,10 @@ URL 진단을 시작한다.
 ```
 
 ### 2.4 `GET /api/scans/:jobId/report`
-Markdown 보고서 다운로드. `Content-Type: text/markdown`, `Content-Disposition: attachment`. `job.aiExplanation`이 있으면 본문에 "AI 해석(참고용)" 섹션을 포함.
+Markdown 보고서 다운로드. `Content-Type: text/markdown`, `Content-Disposition: attachment`.
 
 ### 2.5 `GET /api/scans` (인증 필요)
 로그인 사용자의 진단 이력 목록. 페이지네이션(`?cursor=`, `?limit=`).
-
-### 2.6 `POST /api/scans/:jobId/explain` (Phase 4)
-AI 해석(provider adapter, 현재 구현: Cloudflare Workers AI)을 생성한다. 자동 호출되지 않고 사용자가 명시적으로 요청했을 때만 호출. 이미 생성된 설명이 있으면 재호출 없이 그대로 반환.
-
-**처리**
-1. job 조회 — 없으면 `NOT_FOUND`, `queued`/`running`이면 `VALIDATION_ERROR`(409).
-2. `scan_jobs.ai_explanation_json`에 값이 있으면 그대로 반환.
-3. 없으면 provider adapter(`src/lib/ai/provider.ts`)를 호출해 생성 후 저장. 제공자 호출 실패는 `AI_PROVIDER_ERROR`(502).
-
-**Response 200**
-```json
-{
-  "data": {
-    "aiExplanation": {
-      "text": "...",
-      "provider": "cloudflare-workers-ai",
-      "model": "@cf/meta/llama-3.1-8b-instruct",
-      "generatedAt": "2026-11-30T00:00:00Z"
-    }
-  }
-}
-```
 
 ---
 
@@ -281,7 +258,6 @@ Baseline/Harness 비교 실험 실행.
 | status | text | not null, check in (`queued`,`running`,`completed`,`failed`,`partial`) | |
 | steps_json | jsonb | not null, default `[]` | 진행 단계별 상태(폴링 UI용) |
 | category_results_json | jsonb | not null, default `[]` | 카테고리별 점수·요약. 체크 결과만으로 재계산할 수 없는 Lighthouse 원점수를 포함하므로 그대로 저장 |
-| ai_explanation_json | jsonb | nullable | Phase 4 AI 해석 결과(`{text, provider, model, generatedAt}`). null이면 아직 생성 안 됨. `scan_results`(원본 근거)와 분리된 컬럼 |
 | error | text | nullable | 실패/부분 실패 시 사용자에게 보여줄 오류 메시지 |
 | created_at | timestamptz | default `now()` | |
 | finished_at | timestamptz | nullable | |

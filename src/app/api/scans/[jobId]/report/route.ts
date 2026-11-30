@@ -1,5 +1,5 @@
 import { fail } from "@/lib/api-response";
-import { buildMarkdownReport } from "@/lib/scan/report";
+import { buildMarkdownReport, buildReportFilename } from "@/lib/scan/report";
 import { getJob } from "@/lib/scan/store";
 
 export async function GET(
@@ -29,7 +29,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="sitelen-report-${job.jobId}.md"`,
+      "Content-Disposition": `attachment; filename="${buildReportFilename(job)}"`,
     },
   });
 }

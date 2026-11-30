@@ -11,7 +11,7 @@ import CheckResultList from "@/components/domain/CheckResultList";
 import ReportDownloadButton from "@/components/domain/ReportDownloadButton";
 import { SCAN_DISCLAIMER, getCheckTitle, sortBySeverity } from "@/lib/scan/check-labels";
 import type { AiExplanation } from "@/lib/ai/types";
-import type { CategoryResult, CheckResult, ScanJobStatus, ScanStep } from "@/lib/scan/types";
+import { CATEGORY_LABEL, type CategoryResult, type CheckResult, type ScanJobStatus, type ScanStep } from "@/lib/scan/types";
 
 const POLL_INTERVAL_MS = 1500;
 
@@ -230,7 +230,7 @@ export default function ScanJobView({ jobId }: ScanJobViewProps) {
                       {getCheckTitle(issue)}
                     </strong>
                     <small className="mt-0.5 block text-[9px] text-muted-foreground">
-                      {issue.verificationMethod}
+                      {CATEGORY_LABEL[issue.category]}
                     </small>
                   </div>
                 </div>

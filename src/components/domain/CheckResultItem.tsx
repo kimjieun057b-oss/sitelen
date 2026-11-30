@@ -13,17 +13,6 @@ const SEVERITY_BADGE_CLASSNAME: Record<CheckResult["severity"], string> = {
   low: "text-[color:color-mix(in_oklch,var(--tone-blue)_55%,white_15%)] bg-[color-mix(in_oklch,var(--tone-blue)_20%,transparent)]",
 };
 
-function formatTimestamp(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString("ko-KR", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 type CheckResultItemProps = {
   result: CheckResult;
 };
@@ -46,7 +35,7 @@ export default function CheckResultItem({ result }: CheckResultItemProps) {
               {getCheckTitle(result)}
             </strong>
             <small className="mt-0.5 block text-[10px] text-muted-foreground">
-              {CATEGORY_LABEL[result.category]} · {result.verificationMethod}
+              {CATEGORY_LABEL[result.category]}
             </small>
           </div>
           <div className="hidden shrink-0 items-center gap-3 text-[10px] text-muted-foreground sm:flex">
@@ -69,16 +58,12 @@ export default function CheckResultItem({ result }: CheckResultItemProps) {
               Observation / 관찰 근거
             </label>
             <p className="text-[11px] leading-relaxed text-foreground/90">{result.evidence}</p>
-            <div className="evidence-block p-2.5">
-              {result.verificationMethod} · {result.toolVersion}
-            </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Recommendation / 권장 조치
             </label>
             <p className="text-[11px] leading-relaxed text-foreground/90">{result.recommendation}</p>
-            <div className="evidence-block p-2.5">검증 시각: {formatTimestamp(result.timestamp)}</div>
           </div>
         </div>
       </details>

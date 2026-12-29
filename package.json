@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "harness:verify-boundary": "node src/lib/harness/verify-execution-boundary.ts",
+    "harness:verify-tools": "node src/lib/harness/verify-tool-registry.ts"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",

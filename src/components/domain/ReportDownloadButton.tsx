@@ -10,7 +10,7 @@ export default function ReportDownloadButton({
   label = "Markdown 다운로드",
 }: ReportDownloadButtonProps) {
   return (
-    <div className="panel download-card p-[18px]">
+    <div className="panel download-card p-4.5">
       <h3 className="mb-3.5 text-[13px] font-semibold text-foreground">Take your report with you</h3>
       <p className="mb-3.5 text-[10px] text-muted-foreground">
         진단 결과와 근거, 권장 조치를 Markdown 파일로 저장하고 팀과 공유하세요.

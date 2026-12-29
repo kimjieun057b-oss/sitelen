@@ -38,8 +38,6 @@ export function buildMarkdownReport(job: ScanJob): string {
     lines.push(`- 상태: ${STATE_LABEL[check.status]}`);
     lines.push(`- 근거: ${check.evidence}`);
     lines.push(`- 권장 조치: ${check.recommendation}`);
-    lines.push(`- 검증 방법: ${check.verificationMethod} (${check.toolVersion})`);
-    lines.push(`- 측정 시각: ${check.timestamp}`);
     lines.push("");
   }
 
@@ -57,4 +55,26 @@ export function buildMarkdownReport(job: ScanJob): string {
   lines.push(`※ ${SCAN_DISCLAIMER}`);
 
   return lines.join("\n");
+}
+
+/** 파일명 형식: yymmdd-검사한호스트명-siteLen.md */
+export function buildReportFilename(job: ScanJob): string {
+  const dateStr = formatDateYYMMDD(job.finishedAt ?? job.createdAt);
+
+  let host: string;
+  try {
+    host = new URL(job.targetUrl).hostname;
+  } catch {
+    host = job.targetUrl.replace(/[^a-zA-Z0-9.-]/g, "-");
+  }
+
+  return `${dateStr}-${host}-siteLen.md`;
+}
+
+function formatDateYYMMDD(iso: string): string {
+  const date = new Date(iso);
+  const yy = String(date.getUTCFullYear()).slice(-2);
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(date.getUTCDate()).padStart(2, "0");
+  return `${yy}${mm}${dd}`;
 }

@@ -201,14 +201,14 @@
   border: 1px solid color-mix(in oklch, var(--tone-blue) 30%, var(--tone-line));
   border-radius: 30px;
   padding: 7px 12px;
-  font-size: 11px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .section-kicker {
   font-family: var(--font-dm-mono), monospace;
-  font-size: 11px;
+  font-size: 1rem;
   color: color-mix(in oklch, var(--tone-blue) 55%, var(--tone-text-muted));
   letter-spacing: 0.12em;
 }
@@ -217,7 +217,7 @@
    Status pill ("SYSTEM OPERATIONAL").
 ------------------------------------------------------------------------ */
 .status-pill {
-  font-size: 11px;
+  font-size: 1rem;
   color: color-mix(in oklch, var(--tone-green) 70%, white 25%);
   background: color-mix(in oklch, var(--tone-green) 16%, transparent), var(--tone-surface);
   border: 1px solid color-mix(in oklch, var(--tone-green) 35%, var(--tone-line));
@@ -249,22 +249,61 @@
 }
 
 /* ----------------------------------------------------------------------
-   Feature / how-it-works cards.
+   Feature / how-it-works / scope cards — shared stroke + hover lift,
+   modeled on the reference site's glass-card hover treatment (soft
+   border glow + lift + ambient shadow).
 ------------------------------------------------------------------------ */
-.feature-card {
+.feature-card,
+.how-card,
+.scope-card {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(155deg, color-mix(in oklch, var(--tone-surface) 94%, white 4%), var(--tone-surface));
   border: 1px solid var(--tone-line);
   border-radius: 14px;
-  transition: 0.2s;
+  transition:
+    transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
-.feature-card:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in oklch, var(--tone-blue) 45%, var(--tone-line));
+.feature-card:hover,
+.how-card:hover,
+.scope-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--tone-blue) 48%, var(--tone-line));
+  box-shadow:
+    0 14px 34px color-mix(in oklch, var(--tone-blue) 18%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--tone-blue) 14%, transparent) inset;
 }
-.how-card {
-  border: 1px solid var(--tone-line);
-  border-radius: 14px;
-  background: var(--tone-surface);
+
+/* Metallic shine sweep — mirrors the reference glass-card's light-reflection
+   overlay that slides across the card on hover. */
+.feature-card::before,
+.how-card::before,
+.scope-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in oklch, var(--tone-text) 10%, transparent) 45%,
+    color-mix(in oklch, var(--tone-text) 20%, transparent) 50%,
+    color-mix(in oklch, var(--tone-text) 10%, transparent) 55%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.8s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.feature-card:hover::before,
+.how-card:hover::before,
+.scope-card:hover::before {
+  left: 100%;
 }
 
 /* ----------------------------------------------------------------------

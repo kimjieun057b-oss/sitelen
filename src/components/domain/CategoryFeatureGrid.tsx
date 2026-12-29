@@ -36,19 +36,19 @@ export default function CategoryFeatureGrid({ items }: CategoryFeatureGridProps)
         const tone = CATEGORY_TONE[item.category];
         return (
           <li key={item.category}>
-            <article className="feature-card flex h-full min-h-[150px] flex-col gap-3.5 p-[19px]">
+            <article className="feature-card flex h-full min-h-37.5 flex-col gap-3.5 p-4.75">
               <span
-                className="grid size-[35px] place-items-center rounded-[10px]"
+                className="grid size-8.75 place-items-center rounded-[10px]"
                 style={{
                   background: `color-mix(in oklch, ${tone} 18%, transparent), var(--tone-surface)`,
                   color: tone,
                 }}
               >
-                <Icon className="size-[18px]" aria-hidden="true" />
+                <Icon className="size-4.5" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-1">
-                <h3 className="text-[13px] font-semibold text-foreground">{item.name}</h3>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">{item.description}</p>
+                <h3 className="text-base font-semibold text-foreground">{item.name}</h3>
+                <p className="text-base leading-relaxed text-muted-foreground">{item.description}</p>
               </div>
             </article>
           </li>

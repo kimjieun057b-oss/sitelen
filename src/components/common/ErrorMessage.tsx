@@ -18,8 +18,8 @@ export default function ErrorMessage({ title = "오류가 발생했습니다", m
     >
       <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="text-sm">{message}</p>
+        <p className="text-base font-semibold">{title}</p>
+        <p className="text-base">{message}</p>
       </div>
     </div>
   );

@@ -25,21 +25,21 @@ type FeatureScopeCardProps = {
 
 export default function FeatureScopeCard({ scope }: FeatureScopeCardProps) {
   return (
-    <Card className="flex h-full flex-col rounded-2xl border border-border bg-card">
+    <Card className="scope-card flex h-full flex-col">
       <CardHeader className="gap-3">
-        <Badge variant={scope.available ? "default" : "outline"} className="w-fit">
+        <Badge variant={scope.available ? "default" : "outline"} className="w-fit text-base">
           {scope.eyebrow}
         </Badge>
         <CardTitle className="text-xl">{scope.name}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">{scope.statPrefix}</span>
+          <span className="text-base text-muted-foreground">{scope.statPrefix}</span>
           <span className="text-2xl font-bold text-foreground">{scope.stat}</span>
         </div>
-        <p className="text-sm text-muted-foreground">{scope.description}</p>
+        <p className="text-base text-muted-foreground">{scope.description}</p>
         <Separator />
-        <ul className="flex flex-col gap-3 text-sm text-foreground">
+        <ul className="flex flex-col gap-3 text-base text-foreground">
           {scope.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2">
               <Check className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
@@ -50,17 +50,20 @@ export default function FeatureScopeCard({ scope }: FeatureScopeCardProps) {
       </CardContent>
       <CardFooter className="flex flex-col gap-2 bg-transparent p-(--card-spacing)">
         {scope.available ? (
-          <Link href="#scan" className={cn(buttonVariants({ variant: "default" }), "w-full rounded-full")}>
+          <Link
+            href="#scan"
+            className={cn(buttonVariants({ variant: "default" }), "w-full rounded-full text-base")}
+          >
             {scope.primaryLabel}
           </Link>
         ) : (
-          <Button disabled className="w-full rounded-full">
+          <Button disabled className="w-full rounded-full text-base">
             {scope.primaryLabel}
           </Button>
         )}
         <Link
           href={scope.secondaryCta.href}
-          className={cn(buttonVariants({ variant: "ghost" }), "w-full rounded-full")}
+          className={cn(buttonVariants({ variant: "ghost" }), "w-full rounded-full text-base")}
         >
           {scope.secondaryCta.label}
         </Link>

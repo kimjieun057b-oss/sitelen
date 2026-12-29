@@ -44,12 +44,12 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
     await updateStep(jobId, "accessibility", "done");
     await updateStep(jobId, "seo", "in-progress");
 
-    const seoChecks = await runSeoStage(jobId, page, validatedUrl);
-    checkResults.push(...seoChecks);
+    const seo = await runSeoStage(jobId, page, validatedUrl);
+    checkResults.push(...seo.checks);
     await updateStep(jobId, "seo", "done");
     await updateStep(jobId, "normalize", "in-progress");
 
-    const categoryResults = buildCategoryResults(performance.score, checkResults);
+    const categoryResults = buildCategoryResults(performance.score, seo.score, checkResults);
 
     await updateStep(jobId, "normalize", "done");
     await updateJob(jobId, {
@@ -73,7 +73,7 @@ export async function runScanJob(jobId: string, rawTargetUrl: string): Promise<v
     }
 
     // Partial results: report whatever checks did complete rather than discarding them.
-    const categoryResults = buildCategoryResults(0, checkResults);
+    const categoryResults = buildCategoryResults(0, 0, checkResults);
     await updateJob(jobId, {
       status: checkResults.length > 0 ? "partial" : "failed",
       error: error instanceof Error ? error.message : "알 수 없는 오류가 발생했습니다.",
@@ -113,12 +113,19 @@ async function runAccessibilityStage(jobId: string, page: Page): Promise<CheckRe
   }
 }
 
-async function runSeoStage(jobId: string, page: Page, targetUrl: string): Promise<CheckResult[]> {
+async function runSeoStage(
+  jobId: string,
+  page: Page,
+  targetUrl: string,
+): Promise<{ score: number; checks: CheckResult[] }> {
   try {
     return await runSeoChecks(page, targetUrl);
   } catch (error) {
     console.error(`[scan:${jobId}] seo check crashed`, error);
-    return [unverifiableCheck("seo", "seo.checker", "렌더링된 DOM 파싱", "sitelen-seo-checker@0.1.0")];
+    return {
+      score: 0,
+      checks: [unverifiableCheck("seo", "seo.checker", "렌더링된 DOM 파싱", "sitelen-seo-checker@0.2.0")],
+    };
   }
 }
 
@@ -141,7 +148,11 @@ function unverifiableCheck(
   };
 }
 
-function buildCategoryResults(performanceScore: number, checks: CheckResult[]): CategoryResult[] {
+function buildCategoryResults(
+  performanceScore: number,
+  seoScore: number,
+  checks: CheckResult[],
+): CategoryResult[] {
   const seoIssues = checks.filter((c) => c.category === "seo");
   const a11yIssues = checks.filter((c) => c.category === "accessibility");
 
@@ -155,7 +166,7 @@ function buildCategoryResults(performanceScore: number, checks: CheckResult[]): 
     {
       category: "seo",
       label: CATEGORY_LABEL.seo,
-      score: scoreFromIssues(seoIssues),
+      score: seoScore,
       summary: summarize(seoIssues),
     },
     {
